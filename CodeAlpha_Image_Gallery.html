@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Image Gallery</title>
+<style>
+  /*HTML CSS JS In Single Page*/
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f4f4f4;
+  color: #333;
+}
+header {
+  text-align: center;
+  padding: 20px;
+}
+.filter-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.filter-buttons button {
+  padding: 10px 15px;
+  border: none;
+  background: #333;
+  color: white;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: all 0.2s ease-in-out;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+.filter-buttons button:hover,
+.filter-buttons button.active {
+  background: #f57c00;
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(245, 124, 0, 0.4);
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+  padding: 0 20px 40px;
+}
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease, filter 0.4s ease;
+}
+.gallery-item:hover img {
+  transform: scale(1.08);
+  filter: brightness(80%);
+}
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+.lightbox img {
+  max-width: 90%;
+  max-height: 80%;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+.lightbox .close,
+.lightbox .prev,
+.lightbox .next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: white;
+  font-size: 2rem;
+  background: rgba(0,0,0,0.5);
+  border: none;
+  cursor: pointer;
+  padding: 10px 15px;
+  border-radius: 50%;
+  transition: background 0.3s ease;
+}
+.lightbox .close {
+  top: 20px;
+  right: 20px;
+  transform: none;
+}
+.lightbox .prev {
+  left: 30px;
+}
+.lightbox .next {
+  right: 30px;
+}
+.lightbox button:hover {
+  background: rgba(0,0,0,0.8);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Responsive Image Gallery</h1>
+</header>
+
+<div class="filter-buttons">
+  <button class="active" data-filter="all">All</button>
+  <button data-filter="nature">Nature</button>
+  <button data-filter="city">City</button>
+  <button data-filter="animals">Animals</button>
+</div>
+
+<div class="gallery">
+  <div class="gallery-item" data-category="nature"><img src="https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0" alt=""></div>
+  <div class="gallery-item" data-category="city"><img src="https://images.unsplash.com/photo-1494526585095-c41746248156" alt=""></div>
+  <div class="gallery-item" data-category="animals"><img src="https://images.unsplash.com/photo-1504208434309-cb69f4fe52b0" alt=""></div>
+  <div class="gallery-item" data-category="nature"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e" alt=""></div>
+  <div class="gallery-item" data-category="city"><img src="https://images.unsplash.com/photo-1493246507139-91e8fad9978e" alt=""></div>
+  <div class="gallery-item" data-category="animals"><img src="https://images.unsplash.com/photo-1508672019048-805c876b67e2" alt=""></div>
+  <div class="gallery-item" data-category="nature"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e" alt=""></div>
+  <div class="gallery-item" data-category="city"><img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b" alt=""></div>
+</div>
+
+<div class="lightbox">
+  <button class="close">&times;</button>
+  <button class="prev">&#10094;</button>
+  <img src="" alt="">
+  <button class="next">&#10095;</button>
+</div>
+
+<script>
+const filterButtons = document.querySelectorAll('.filter-buttons button');
+const galleryItems = document.querySelectorAll('.gallery-item');
+const lightbox = document.querySelector('.lightbox');
+const lightboxImg = lightbox.querySelector('img');
+const closeBtn = lightbox.querySelector('.close');
+const prevBtn = lightbox.querySelector('.prev');
+const nextBtn = lightbox.querySelector('.next');
+let currentIndex = 0;
+
+filterButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.getAttribute('data-filter');
+    galleryItems.forEach(item => {
+      item.style.display = (filter === 'all' || item.dataset.category === filter) ? 'block' : 'none';
+    });
+  });
+});
+
+galleryItems.forEach((item, index) => {
+  item.addEventListener('click', () => {
+    currentIndex = index;
+    openLightbox(item.querySelector('img').src);
+  });
+});
+
+function openLightbox(src) {
+  lightbox.style.display = 'flex';
+  lightboxImg.src = src;
+}
+function closeLightbox() {
+  lightbox.style.display = 'none';
+}
+function showImage(index) {
+  const visibleItems = [...galleryItems].filter(item => item.style.display !== 'none');
+  if (index < 0) index = visibleItems.length - 1;
+  if (index >= visibleItems.length) index = 0;
+  currentIndex = [...galleryItems].indexOf(visibleItems[index]);
+  lightboxImg.src = visibleItems[index].querySelector('img').src;
+}
+prevBtn.addEventListener('click', () => showImage(getVisibleIndex() - 1));
+nextBtn.addEventListener('click', () => showImage(getVisibleIndex() + 1));
+closeBtn.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+function getVisibleIndex() {
+  const visibleItems = [...galleryItems].filter(item => item.style.display !== 'none');
+  return visibleItems.indexOf(galleryItems[currentIndex]);
+}
+</script>
+
+</body>
+</html>
